@@ -1,0 +1,189 @@
+{
+  "canonical_id": "PC-002233",
+  "challenge_reviewed": {
+    "issue": 4754,
+    "resolution": "Defines scalar sheet gaps d_j(k) in the time-reversal-paired operator basis P_j^+(k) = sum_a c_{j,k,a}^+ (Theta c_{j,k,a}^+ Theta^-1) and Delta_j(k)/t_j(k).",
+    "status": "upheld (2026-12-22, live 2026-12-24)",
+    "url": "https://github.com/OpenRSI-Foundation/physics-commons/issues/4754"
+  },
+  "charpoly_check": "0",
+  "checked_by_calculation": [
+    {
+      "artifact": "data/results_t1.json, data/results_t2.json, data/cpp_t2g_bands.csv",
+      "authors": "M. N. Gastiasoro, J. Ruhman, and R. M. Fernandes",
+      "id": "arXiv:1912.01509v2",
+      "locators_checked": [
+        "Eq. (6)-(7) (TB model H_0 + H_xi + H_Delta)",
+        "Table I(b) (t1=615, t2=35, xi=19.3, Delta=-2.2, eps0=12.2 meV, mu(nc1)=4.7, mu(nc2)=31.8 meV)",
+        "Eq. (22) (Rashba-SOC TO-phonon coupling)",
+        "Eq. (23)-(24) (three-band linearized gap equation and matrix V)",
+        "Fig. 12 (gaps_3bands_pos, gaps_3bands_neg)",
+        "Sec. IV.B Eqs. (25)-(26), Fig. 13-14 (Golubov-Mazin weak-disorder and Lifshitz Tc)"
+      ],
+      "role": "posed",
+      "title": "Superconductivity in dilute SrTiO3: a review",
+      "url": "https://arxiv.org/abs/1912.01509",
+      "verified_findings": [
+        "Exact -L.S = +l_eff.S match to Eq. (6) with unit phase matrix Pt=I_3 (block off-diagonal=0, TR conjugation=0).",
+        "Table I(b) Gamma-point splittings match 4.0429 meV and 31.5071 meV above lowest band bottom; printed eps0=12.2 meV shifts lowest band bottom to +0.35 meV (vs 0 with E_shift=11.85 meV), matching mu(nc2)=31.86 meV within 0.06 meV.",
+        "Eq. (24) characteristic polynomial and three vanishing-gap rays reproduced exactly: d1=0 on (d13=0, d23>0), d2=0 on (d23=0, d13>0), d3=0 on (d13=d23<0). Printed sign switch in Sec. IV.A matches numerical eigenvectors."
+      ],
+      "year": 2020
+    },
+    {
+      "artifact": "data/results_t4.json, data/cpp_dynamic_3mode.csv",
+      "authors": "Z.-H. Cui, J. Sous, A. J. Millis, and D. R. Reichman",
+      "id": "arXiv:2607.18757v1",
+      "locators_checked": [
+        "Sec. II.A Eqs. (2)-(6) (F_3(nu), generalized LST, C_j, Omega_eff), Eq. (12) (LGE)",
+        "App. A Eqs. (A1), (A3)-(A4) (a=3.90 A, m*=2.1 m_e, 3-pole parameters, LST ratio 3731.90)"
+      ],
+      "role": "progress",
+      "title": "Self-consistent GW theory for superconductivity in SrTiO3 models",
+      "url": "https://arxiv.org/abs/2607.18757",
+      "verified_findings": [
+        "Printed rounded pole sets give prod (wLO/wTO)^2 = 3722.8769416 vs eps0/eps_inf = 3733.7662337 and printed Eq. (A4) 3731.90 (0.292% rounding from wTO_1 = 1.24 meV; unrounded wTO_1 = 1.2382 meV).",
+        "Partial-fraction Omega_eff = 84.25894 meV and wTO_eff = 1.380945 meV match printed 84.26 meV and 1.38 meV exactly.",
+        "Integrated directly into 3-band dynamic Matsubara kernel (Module E) with t2g overlaps O_ij and local Slater-Kanamori U, J_H, J'."
+      ],
+      "year": 2026
+    },
+    {
+      "artifact": "data/results_t1.json",
+      "authors": "K. V. Samokhin",
+      "id": "arXiv:1907.08080v1",
+      "journal_ref": "Phys. Rev. B 100, 054501 (2019)",
+      "locators_checked": [
+        "Table I (double-valued coreps of D_4h and O_h)",
+        "Table II (D_4h Gamma_7 non-pseudospin corep: C4z = -D^(1/2)(C4z), C2y = D^(1/2)(C2y))",
+        "Sec. III Eqs. (7)-(13) (mean-field Hamiltonian, tilde_c, singlet-triplet decomposition, g and K transforms)"
+      ],
+      "role": "background",
+      "title": "Symmetry of superconducting pairing in non-pseudospin electron bands",
+      "url": "https://arxiv.org/abs/1907.08080",
+      "verified_findings": [
+        "Explicit 6x6 matrix evaluation confirms O_h -> D_4h branching assigns SrTiO3 Band 1 (lowest) to Gamma_6+ (pseudospin) and Bands 2,3 to Gamma_7+ (non-pseudospin).",
+        "Confirmed D_{Gamma_6+}(C4z) D_{Gamma_7+}^+(C4z) = -sigma_0 and D_{Gamma_6+}(C2y) D_{Gamma_7+}^+(C2y) = +sigma_0."
+      ],
+      "year": 2019
+    },
+    {
+      "artifact": "data/results_t1.json, data/cpp_gauge_invariance.json",
+      "authors": "K. V. Samokhin",
+      "id": "arXiv:1511.07493v1",
+      "journal_ref": "Phys. Rev. B 92, 174517 (2015)",
+      "locators_checked": [
+        "Sec. II Eqs. (2), (5)-(7) (t_n(k) sewing phase, t_n(-k)=-t_n(k), c_tilde^+, g and K transforms)",
+        "Sec. III Eqs. (18)-(21), (26) (gauge-invariant V_{nn'}(k,k'), H_mf, Delta_n even, K: Delta_n -> Delta_n^*)"
+      ],
+      "role": "background",
+      "title": "Symmetry and topology of two-dimensional noncentrosymmetric superconductors",
+      "url": "https://arxiv.org/abs/1511.07493",
+      "verified_findings": [
+        "Symbolic SymPy proof verifies Delta_j'(k)/t_j'(k) = Delta_j(k)/t_j(k) identically under arbitrary U(1) Bloch rephasings at k and -k, reproducing challenge #4754.",
+        "2000-trial C++17 SplitMix64 stress test verifies both U(1) and U(2) invariance to machine precision."
+      ],
+      "year": 2015
+    }
+  ],
+  "manual_reading_only": [
+    {
+      "authors": "T. V. Trevisan, M. Sch\u00fctt, and R. M. Fernandes",
+      "doi": "10.1103/PhysRevLett.121.127002",
+      "id": "arXiv:1803.02389",
+      "journal_ref": "Phys. Rev. Lett. 121, 127002 (2018)",
+      "scope": "Read full LaTeX source (Eqs. (1)-(2), Figs. 1-4); generalized two-band SCBA formalism to three bands in Module D.",
+      "title": "Unconventional multi-band superconductivity in bulk SrTiO3 and LaAlO3/SrTiO3 interfaces",
+      "url": "https://arxiv.org/abs/1803.02389"
+    },
+    {
+      "authors": "M. N. Gastiasoro, T. V. Trevisan, and R. M. Fernandes",
+      "id": "arXiv:2001.04919",
+      "scope": "Checked LaTeX discussion of Rashba-SOC TO-phonon pairing vertex symmetry (parity-odd, TR-even), consistent with Theorem 4 Theta-even sign proof.",
+      "title": "Anisotropic superconductivity mediated by ferroelectric fluctuations in cubic systems with spin-orbit coupling",
+      "url": "https://arxiv.org/abs/2001.04919"
+    },
+    {
+      "authors": "V. Stanev and Z. Te\u0161anovi\u0107",
+      "doi": "10.1103/PhysRevB.81.134522",
+      "id": "DOI:10.1103/PhysRevB.81.134522",
+      "journal_ref": "Phys. Rev. B 81, 134522 (2010)",
+      "scope": "Crossref metadata verified; background citation for frustrated three-band s+is TRSB.",
+      "title": "Three-band superconductivity and the order parameter that breaks time-reversal symmetry"
+    },
+    {
+      "authors": "T. V. Trevisan, M. Sch\u00fctt, and R. M. Fernandes",
+      "doi": "10.1103/PhysRevB.98.094514",
+      "id": "DOI:10.1103/PhysRevB.98.094514",
+      "journal_ref": "Phys. Rev. B 98, 094514 (2018)",
+      "scope": "Crossref metadata verified; companion paper to PRL 121, 127002.",
+      "title": "Impact of disorder on the superconducting transition temperature near a Lifshitz transition"
+    },
+    {
+      "authors": "A. A. Golubov and I. I. Mazin",
+      "doi": "10.1103/PhysRevB.55.15146",
+      "id": "DOI:10.1103/PhysRevB.55.15146",
+      "journal_ref": "Phys. Rev. B 55, 15146 (1997)",
+      "scope": "Crossref metadata verified; weak-disorder pair-breaking formulas quoted in arXiv:1912.01509 Sec. 4.2.",
+      "title": "Effect of magnetic and nonmagnetic impurities on highly anisotropic superconductivity"
+    },
+    {
+      "authors": "D. V. Efremov, M. M. Korshunov, O. V. Dolgov, A. A. Golubov, and P. J. Hirschfeld",
+      "doi": "10.1103/PhysRevB.84.180512",
+      "id": "DOI:10.1103/PhysRevB.84.180512",
+      "journal_ref": "Phys. Rev. B 84, 180512 (2011)",
+      "scope": "Crossref metadata verified; disorder-driven s- to s+ crossover.",
+      "title": "Disorder-induced transition between s_+- and s_++ states in two-band superconductors"
+    },
+    {
+      "authors": "G. Binnig, A. Baratoff, H. E. Hoenig, and J. G. Bednorz",
+      "doi": "10.1103/PhysRevLett.45.1352",
+      "id": "DOI:10.1103/PhysRevLett.45.1352",
+      "journal_ref": "Phys. Rev. Lett. 45, 1352 (1980)",
+      "scope": "Crossref metadata verified; two-gap tunneling report (amplitude-only, phase-blind).",
+      "title": "Two-Band Superconductivity in Nb-Doped SrTiO3"
+    },
+    {
+      "authors": "M. Thiemann et al.",
+      "doi": "10.1103/PhysRevLett.120.237002",
+      "id": "DOI:10.1103/PhysRevLett.120.237002",
+      "journal_ref": "Phys. Rev. Lett. 120, 237002 (2018)",
+      "scope": "Crossref metadata verified; microwave optical conductivity (amplitude-only, phase-blind).",
+      "title": "Single-Gap Superconductivity and Dome of Superfluid Density in Nb-Doped SrTiO3"
+    },
+    {
+      "authors": "X. Lin, C. W. Rischau, C. J. van der Beek, B. Fauqu\u00e9, and K. Behnia",
+      "doi": "10.1103/PhysRevB.92.174504",
+      "id": "DOI:10.1103/PhysRevB.92.174504",
+      "journal_ref": "Phys. Rev. B 92, 174504 (2015)",
+      "scope": "Crossref metadata verified; nonmagnetic irradiation robustness (does not separate intra/interband scattering).",
+      "title": "s-wave superconductivity in optimally doped SrTi_{1-x}Nb_xO_3 unveiled by electron irradiation"
+    },
+    {
+      "authors": "M. N. Gastiasoro, M. E. Temperini, P. Barone, and J. Lorenzana",
+      "doi": "10.1103/PhysRevResearch.5.023177",
+      "id": "DOI:10.1103/PhysRevResearch.5.023177",
+      "journal_ref": "Phys. Rev. Research 5, 023177 (2023)",
+      "scope": "Crossref metadata verified; cited in arXiv:2607.18757 as post-2020 progress on Rashba electron-phonon coupling.",
+      "title": "Generalized Rashba electron-phonon coupling and superconductivity in strontium titanate"
+    },
+    {
+      "authors": "H. Yoon et al.",
+      "id": "arXiv:2106.10802",
+      "scope": "arXiv abstract page verified HTTP 200; cited in arXiv:2607.18757 for tunneling spectroscopy.",
+      "title": "Low-density superconductivity in SrTiO3 bounded by the adiabatic criterion",
+      "url": "https://arxiv.org/abs/2106.10802",
+      "year": 2021
+    }
+  ],
+  "open_status_note": "No phase-sensitive experiment (e.g., muSR/Kerr TRSB, phase-sensitive Josephson junctions, or spin-resonance neutron scattering) has yet resolved s_+ vs frustrated s_- vs s+is in bulk three-band SrTiO3. Strictly reported as a partial result on PC-2233.",
+  "problem": "PC-2233",
+  "schema": "pc-primary-audit/1",
+  "t1_d4h_coreps_summary": {
+    "interband_D6_D7dag_C2y": "+sigma_0",
+    "interband_D6_D7dag_C4z": "-sigma_0",
+    "sheet_1_lowest": "Gamma_6+ (pseudospin, D(C4z)=+D^(1/2)(C4z))",
+    "sheet_2_middle": "Gamma_7+ (non-pseudospin, D(C4z)=-D^(1/2)(C4z))",
+    "sheet_3_upper": "Gamma_7+ (non-pseudospin, D(C4z)=-D^(1/2)(C4z))"
+  }
+}

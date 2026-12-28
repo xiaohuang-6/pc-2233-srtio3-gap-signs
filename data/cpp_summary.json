@@ -1,0 +1,23 @@
+{
+  "mu_c1_meV": 4.0428980123216,
+  "mu_c2_meV": 31.507101987678,
+  "n_c1_cm3": 6.8998122113562e+17,
+  "n_c2_cm3": 4.7233195501992e+19,
+  "dos_fd_max_rel_err_mu40": 1.6668787516929e-06,
+  "interband_q2_scaling_rel_diff": 0.017782028951673,
+  "hk_rowsum_max_err": 2.4424906541753e-15,
+  "hk_max_imag": 0,
+  "mu40_O12": 0.37798211189491,
+  "mu40_Kinf_12_over_11": 1.1425896576159,
+  "mu40_Ktf_12_over_11": 0.08610068006198,
+  "mu40_Vhk_11": 0.47929549002644,
+  "mu40_Vhk_12": 0.48535175419757,
+  "mu40_Vhk_13": 0.42154521136721,
+  "mu40_Vhk_23": 0.34954762625361,
+  "trsb_T_over_Tc_d00": 0.98,
+  "trsb_T_over_Tc_d01": 0.92,
+  "dirty_tc_dip_frac_tau5": 3.2286249516633,
+  "dirty_crossover_seen_tau5": 0,
+  "dyn_saw_splus": 1,
+  "dyn_saw_sminus": 0
+}

@@ -1,0 +1,8 @@
+{
+  "n_trials": 2000,
+  "max_err_u1_nondegenerate": 3.72380122987091e-16,
+  "max_err_u2_kramers": 8.326672684688674e-16,
+  "max_err_sewing_unitarity": 1.443289932012704e-15,
+  "max_err_pairwise_products": 8.568339948907339e-16,
+  "challenge_4754_counterexample": [{"theta2":0,"bare_d2_over_t0_re":1,"bare_d2_over_t0_im":0,"inv_d2_re":1,"inv_d2_im":0,"bare_ratio_re":1,"bare_ratio_im":0},{"theta2":1.570796326794897,"bare_d2_over_t0_re":-1,"bare_d2_over_t0_im":-1.224646799147353e-16,"inv_d2_re":1,"inv_d2_im":-0,"bare_ratio_re":-1,"bare_ratio_im":-1.224646799147353e-16},{"theta2":0.7853981633974483,"bare_d2_over_t0_re":2.220446049250313e-16,"bare_d2_over_t0_im":-1,"inv_d2_re":1,"inv_d2_im":0,"bare_ratio_re":2.220446049250313e-16,"bare_ratio_im":-1}]
+}
