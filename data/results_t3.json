@@ -8,7 +8,9 @@
     "real_1_1_m2": "1/2",
     "real_1_m1_0": "1/2"
   },
-  "josephson_diff_below_collinear": "-A1*A2*A3*(1/A1 + 1/A2 - 1/A3)^2 / 2",
+  "josephson_diff_below_collinear": "-A1*A2*A3*(w1 + w2 + w3 - 2*max(w1, w2, w3))^2",
+  "josephson_diff_sym_A1_A2_A3_eq_1": "-1",
+  "josephson_diff_w3_max": "-A1*A2*A3*(w1 + w2 - w3)^2",
   "josephson_trsb_energy_residual": "0",
   "t0_equal_amp_d13_0p10_d23_0p10_iv": {
     "J12": [

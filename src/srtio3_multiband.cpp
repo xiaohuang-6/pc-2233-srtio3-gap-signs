@@ -1314,6 +1314,185 @@ static void run_module_d(const fs::path& out_dir, double mu_c1, double mu_c2,
     }
 }
 
+// Companion strong-disorder sweep at fixed mu (same SCBA equations, parameters Eb, Om=100, eps_ref=25,
+// lam_rep as run_module_d), sweeping tau_inv / Tc_clean(mu) with explicit SCBA fixed-point convergence tracking.
+static double dirty_max_eig_conv(double T, double mu, double tau_inv, double Om,
+                                 const double Eb[3], const double rho_scale[3],
+                                 const double lam[3][3], double d_vec[3],
+                                 double& max_scba_rel_res) {
+    const double eps_ref = 25.0;
+    const int N_EXACT = 160;
+    double A_mat[3][3] = {};
+    double tau_ij[3][3];
+    for (int i = 0; i < 3; ++i)
+        for (int j = 0; j < 3; ++j)
+            tau_ij[i][j] = tau_inv * rho_scale[j];
+    max_scba_rel_res = 0.0;
+
+    auto add_freq = [&](double wn, double pref) {
+        double wt[3] = {wn, wn, wn};
+        double ft[3] = {0.0, 0.0, 0.0};
+        if (tau_inv > 0.0) {
+            double maxd = 0.0;
+            for (int it = 0; it < 200; ++it) {
+                for (int j = 0; j < 3; ++j)
+                    ft[j] = matsubara_f_tilde(wt[j], 0.0, Eb[j] - mu, Om, rho_scale[j], eps_ref);
+                maxd = 0.0;
+                double wnew[3];
+                for (int i = 0; i < 3; ++i) {
+                    double s = wn;
+                    for (int j = 0; j < 3; ++j) s += 0.5 * tau_ij[i][j] * wt[j] * ft[j];
+                    wnew[i] = s;
+                    maxd = std::max(maxd, std::abs(wnew[i] - wt[i]));
+                }
+                for (int i = 0; i < 3; ++i) wt[i] = wnew[i];
+                if (maxd < 1e-11 * wn) break;
+            }
+            max_scba_rel_res = std::max(max_scba_rel_res, maxd / wn);
+        }
+        for (int j = 0; j < 3; ++j)
+            ft[j] = matsubara_f_tilde(wt[j], 0.0, Eb[j] - mu, Om, rho_scale[j], eps_ref);
+        double Lsys[3][3];
+        for (int i = 0; i < 3; ++i)
+            for (int j = 0; j < 3; ++j)
+                Lsys[i][j] = ((i == j) ? 1.0 : 0.0) - 0.5 * tau_ij[i][j] * ft[j];
+        for (int col = 0; col < 3; ++col) {
+            double rhs[3] = {0.0, 0.0, 0.0};
+            rhs[col] = 1.0;
+            double x[3] = {};
+            if (solve_3x3_lin(Lsys, rhs, x)) {
+                for (int i = 0; i < 3; ++i)
+                    A_mat[i][col] += pref * ft[i] * x[i];
+            }
+        }
+    };
+
+    double w_max_tail = 40.0 * Om;
+    for (int n = 0; n < N_EXACT; ++n) {
+        double wn = (2 * n + 1) * PI * T;
+        if (wn > w_max_tail) break;
+        add_freq(wn, 2.0 * PI * T);
+    }
+    double w_cut = 2.0 * N_EXACT * PI * T;
+    if (w_cut < w_max_tail) {
+        double llo = std::log(w_cut), lhi = std::log(w_max_tail);
+        for (int k = 0; k < GL_N; ++k) {
+            double w = std::exp(llo + (lhi - llo) * GL_X[k]);
+            add_freq(w, GL_W[k] * (lhi - llo) * w);
+        }
+    }
+
+    double K[3][3] = {};
+    for (int i = 0; i < 3; ++i)
+        for (int k = 0; k < 3; ++k)
+            for (int j = 0; j < 3; ++j)
+                K[i][k] += lam[i][j] * A_mat[j][k];
+
+    double tr = K[0][0] + K[1][1] + K[2][2];
+    double c1 = K[0][0] * K[1][1] + K[0][0] * K[2][2] + K[1][1] * K[2][2]
+              - K[0][1] * K[1][0] - K[0][2] * K[2][0] - K[1][2] * K[2][1];
+    double det = K[0][0] * (K[1][1] * K[2][2] - K[1][2] * K[2][1])
+               - K[0][1] * (K[1][0] * K[2][2] - K[1][2] * K[2][0])
+               + K[0][2] * (K[1][0] * K[2][1] - K[1][1] * K[2][0]);
+    double p = c1 - tr * tr / 3.0;
+    double q = -2.0 * tr * tr * tr / 27.0 + tr * c1 / 3.0 - det;
+    double disc = 0.25 * q * q + (p * p * p) / 27.0;
+    double best_eig = -1e9;
+    if (disc <= 1e-18) {
+        double r = std::sqrt(std::max(0.0, -p / 3.0));
+        double cosarg = (r > 1e-15) ? std::clamp(-0.5 * q / (r * r * r), -1.0, 1.0) : 0.0;
+        double ang = std::acos(cosarg);
+        for (int m = 0; m < 3; ++m) {
+            double ev = tr / 3.0 + 2.0 * r * std::cos((ang + 2.0 * PI * m) / 3.0);
+            best_eig = std::max(best_eig, ev);
+        }
+    } else {
+        double s = std::sqrt(disc);
+        best_eig = tr / 3.0 + std::cbrt(-0.5 * q + s) + std::cbrt(-0.5 * q - s);
+    }
+    double M[3][3];
+    for (int i = 0; i < 3; ++i)
+        for (int j = 0; j < 3; ++j)
+            M[i][j] = K[i][j] - ((i == j) ? best_eig : 0.0);
+    double best_v[3] = {1.0, 0.0, 0.0};
+    double best_nrm = 0.0;
+    const int rpairs[3][2] = {{0, 1}, {0, 2}, {1, 2}};
+    for (int k = 0; k < 3; ++k) {
+        int r0 = rpairs[k][0], r1 = rpairs[k][1];
+        double cx = M[r0][1] * M[r1][2] - M[r0][2] * M[r1][1];
+        double cy = M[r0][2] * M[r1][0] - M[r0][0] * M[r1][2];
+        double cz = M[r0][0] * M[r1][1] - M[r0][1] * M[r1][0];
+        double nrm = std::sqrt(cx * cx + cy * cy + cz * cz);
+        if (nrm > best_nrm) {
+            best_nrm = nrm;
+            best_v[0] = cx / nrm; best_v[1] = cy / nrm; best_v[2] = cz / nrm;
+        }
+    }
+    if (best_v[0] < -1e-9 || (std::abs(best_v[0]) <= 1e-9 && best_v[1] < 0.0))
+        for (int i = 0; i < 3; ++i) best_v[i] = -best_v[i];
+    for (int i = 0; i < 3; ++i) d_vec[i] = best_v[i];
+    return best_eig;
+}
+
+static void run_module_d_crossover(const fs::path& out_dir, double mu_c1, double mu_c2) {
+    const double Om = 100.0; // meV
+    const double Eb[3] = {0.0, mu_c1, mu_c2};
+    const double rho_scale[3] = {1.0, 1.0, 1.0};
+    const double lii = 0.20, lij = 0.020;
+    double lam_rep[3][3] = {
+        {lii, -lij, -1.08 * lij},
+        {-lij, lii, -1.15 * lij},
+        {-1.08 * lij, -1.15 * lij, lii}
+    };
+    const double hi_lim = 50.0, lo_lim = 1e-4;
+    auto find_tc = [&](double mu, double tau_inv, double d_out[3], double& mres) -> double {
+        double lo = lo_lim, hi = hi_lim;
+        if (dirty_max_eig_conv(lo, mu, tau_inv, Om, Eb, rho_scale, lam_rep, d_out, mres) < 1.0) return 0.0;
+        for (int it = 0; it < 44; ++it) {
+            double mid = std::sqrt(lo * hi);
+            if (dirty_max_eig_conv(mid, mu, tau_inv, Om, Eb, rho_scale, lam_rep, d_out, mres) > 1.0) lo = mid;
+            else hi = mid;
+        }
+        double tc = std::sqrt(lo * hi);
+        dirty_max_eig_conv(tc, mu, tau_inv, Om, Eb, rho_scale, lam_rep, d_out, mres);
+        return tc;
+    };
+
+    std::ofstream fc(out_dir / "cpp_dirty_scba_crossover.csv");
+    fc << std::setprecision(10)
+       << "mu_meV,n_bands,tau_over_Tc_clean,tau_inv_meV,Tc_meV,Tc_over_Tc_clean,d1,d2,d3,phase,scba_max_rel_res\n";
+
+    struct SweepCfg { double mu; std::vector<double> ratios; };
+    const std::vector<SweepCfg> cfgs = {
+        {4.2,  {0.0, 1.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0}},
+        {4.8,  {0.0, 1.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0}},
+        {32.5, {0.0, 0.5, 1.0, 2.0, 5.0, 10.0, 20.0}},
+        {40.0, {0.0, 0.5, 1.0, 2.0, 5.0, 10.0, 20.0}},
+    };
+    for (const auto& cfg : cfgs) {
+        int nb = (cfg.mu >= mu_c2) ? 3 : ((cfg.mu >= mu_c1) ? 2 : 1);
+        double d0[3] = {}, r0 = 0.0;
+        double tc_clean = find_tc(cfg.mu, 0.0, d0, r0);
+        for (double tr : cfg.ratios) {
+            double dv[3] = {}, mres = 0.0;
+            double tau_inv = tr * tc_clean;
+            double tc = find_tc(cfg.mu, tau_inv, dv, mres);
+            if (nb < 2) dv[1] = 0.0;
+            if (nb < 3) dv[2] = 0.0;
+            double nrm = std::sqrt(dv[0] * dv[0] + dv[1] * dv[1] + dv[2] * dv[2]);
+            if (nrm > 0.0) for (int i = 0; i < 3; ++i) dv[i] /= nrm;
+            bool has_neg = false;
+            for (int i = 0; i < nb; ++i)
+                for (int j = i + 1; j < nb; ++j)
+                    if (dv[i] * dv[j] < -1e-6) has_neg = true;
+            fc << cfg.mu << "," << nb << "," << tr << "," << tau_inv << ","
+               << tc << "," << (tc / tc_clean) << ","
+               << dv[0] << "," << dv[1] << "," << dv[2] << ","
+               << (has_neg ? 1 : 0) << "," << mres << "\n";
+        }
+    }
+}
+
 // Module E: Dynamic 3-band Matsubara linearized gap equation with arXiv:2607.18757 3-mode F3(nu)
 // + exact Module B t2g overlaps O_ij, K_TF_ij, and local Slater-Kanamori (U, J_H, J')!
 static double F3_dielectric(double nu_meV) {
@@ -1511,6 +1690,7 @@ int main(int argc, char** argv) {
     double dirty_dip = 0.0;
     int dirty_xover = 0;
     run_module_d(out_dir, mu_c1, mu_c2, dirty_dip, dirty_xover);
+    run_module_d_crossover(out_dir, mu_c1, mu_c2);
 
     int dyn_sp = 0, dyn_sm = 0;
     run_module_e(out_dir, bres, dyn_sp, dyn_sm);

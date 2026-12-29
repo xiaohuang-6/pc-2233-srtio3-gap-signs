@@ -118,7 +118,7 @@ A gap that appears nearly absent near $T_c$ solely due to interband frustration 
 
 ## 4. Theorem 3 — $\mathbb{Z}_2$ Frustration Index, TRSB Triangle Law, Real-DOS Effect & Disorder
 
-**Certificates:** `data/results_t3.json`, `data/cpp_phase_diagram_3band.csv`, `data/cpp_trsb_curves.csv`, `data/cpp_dirty_scba_3band.csv`.
+**Certificates:** `data/results_t3.json`, `data/cpp_phase_diagram_3band.csv`, `data/cpp_trsb_curves.csv`, `data/cpp_dirty_scba_3band.csv`, `data/cpp_dirty_scba_crossover.csv`.
 
 ### 4.1 Exact $\mathbb{Z}_2$ Frustration Index & Josephson Triangle Criterion
 
@@ -132,9 +132,11 @@ For positive-definite $\mathcal{V} = vI - uM$ ($\det\mathcal{V} = v^3 - u^2 v(1+
 
 $$J_{12} = \frac{u(v + uab)}{\det\mathcal{V}}, \qquad J_{13} = \frac{u(av + ub)}{\det\mathcal{V}}, \qquad J_{23} = \frac{u(bv + ua)}{\det\mathcal{V}}.$$
 
-Setting $A_1 = J_{23}|d_2||d_3|$, $A_2 = J_{13}|d_1||d_3|$, $A_3 = J_{12}|d_1||d_2|$ and $w_k = 1/A_k$, minimizing $E_J = 2[A_3\cos(\phi_1-\phi_2) + A_2\cos(\phi_1-\phi_3) + A_1\cos(\phi_2-\phi_3)]$ yields a unique (up to $\mathbb{Z}_2$ conjugation) TRSB $s+is$ ground state **if and only if** $(w_1, w_2, w_3)$ satisfy the strict triangle inequality, with exact energy gain below the best collinear state:
+Setting $A_1 = J_{23}|d_2||d_3|$, $A_2 = J_{13}|d_1||d_3|$, $A_3 = J_{12}|d_1||d_2|$ and $w_k = 1/A_k$, minimizing $E_J = 2[A_3\cos(\phi_1-\phi_2) + A_2\cos(\phi_1-\phi_3) + A_1\cos(\phi_2-\phi_3)]$ yields a unique (up to $\mathbb{Z}_2$ conjugation) TRSB $s+is$ ground state **if and only if** $(w_1, w_2, w_3)$ satisfy the strict triangle inequality, with $E_J^{\mathrm{TRSB}} = -A_1 A_2 A_3(w_1^2 + w_2^2 + w_3^2)$ and exact energy gain below the best collinear state ($E_J^{\mathrm{col}} = 2(A_3 - A_2 - A_1)$ when $w_3$ is largest, etc.):
 
-$$\Delta E_J = -\frac{1}{2} A_1 A_2 A_3 \bigl(w_1 + w_2 - w_3\bigr)^2 < 0 \quad (\text{exact SymPy residual } 0).$$
+$$\Delta E_J = -A_1 A_2 A_3 \bigl(w_1 + w_2 - w_3\bigr)^2 < 0 \quad (w_3 = \max_k w_k), \qquad \Delta E_J = -A_1 A_2 A_3 \bigl(w_1 + w_2 + w_3 - 2\max(w_1, w_2, w_3)\bigr)^2 < 0$$
+
+(exact SymPy residual `0` for all three orderings; at $A_1 = A_2 = A_3 = 1$, $E_J^{\mathrm{TRSB}} = -3$, $E_J^{\mathrm{col}} = -2$, and $\Delta E_J = -1$).
 
 At the degenerate point $\delta_{13}=\delta_{23}=0$, Ginzburg–Landau quartic energy $\beta\sum_j |d_j|^4$ gives $1/3$ for the chiral state $(1, \omega, \omega^2)/\sqrt{3}$ ($\omega = e^{\pm 2\pi i/3}$, $\phi_{12} = \pm 2.09439510\dots\,\mathrm{rad}$) versus $1/2$ for both real eigenvectors $(1,-1,0)/\sqrt{2}$ and $(1,1,-2)/\sqrt{6}$, uniquely selecting TRSB immediately at $T_c$.
 
@@ -148,11 +150,20 @@ with $F_j = \nu_j d_j I_j(|d_j|, T)$:
 - **Equal-DOS frustrated model** ($v=0.25, u=0.025, \delta_{13}=\delta_{23}=0.10$): Condenses into collinear $s_-$ near $T_c$, then spontaneously enters **TRSB $s+is$ below $T_{\mathrm{TRSB}}/T_c \approx 0.92$**. At $T/T_c = 0.02$, C++17 yields $(|d_1|, |d_2|, |d_3|) = (0.0527326, 0.0527326, 0.0564557)$, $|\phi_{12}| = 1.909528686\,\mathrm{rad}$ (matching 80-dps Arb Josephson angle $1.9095286857260\,\mathrm{rad}$ to $<10^{-9}$!), $|\phi_{13}| = 2.186828311\,\mathrm{rad}$, and $\Delta E_{\mathrm{TRSB}} = -6.554\times 10^{-4}$ ($-17.7\%$ below the best collinear state). Both unfrustrated controls (`eq_splus_u_neg` and `eq_unfrustrated_2rep_1att`) have **zero** TRSB points across all $T/T_c \in [0.02, 0.98]$.
 - **Realistic $\mathrm{SrTiO}_3$ DOS at $\mu = 40\,\mathrm{meV}$** (`sto40_kanamori_asym`, $n = 7.66\times 10^{19}\,\mathrm{cm}^{-3}$, where Module B gives $\nu_1:\nu_2:\nu_3 = 0.18426 : 0.02769 : 0.01558 = 1 : 0.1503 : 0.0846$): Because sheet 1 outweighs sheets 2 and 3 by $6.7\times$ and $11.8\times$, **equal $v_j$ stabilizes strictly collinear $s_-$ `(+, -, -)` down to $T/T_c = 0.02$** with $(|d_1|, |d_2|, |d_3|) = (0.03732, 0.00472, 0.00446)$ ($|d_2|/|d_1| = 0.116 \to 0.126$ and $|d_3|/|d_1| = 0.115 \to 0.119$ from $T/T_c = 0.98$ down to $0.02$; `sto40_eq_v_rep_u` gives $|d_2|/|d_1| = 0.116 \to 0.127$ and $|d_3|/|d_1| = 0.115 \to 0.120$) and **zero rebound or TRSB**! Thus the strong DOS hierarchy of bulk $\mathrm{SrTiO}_3$ provides a natural non-TRSB suppression mechanism for $d_2, d_3$ in the $s_-$ regime unless intraband couplings $v_j$ compensate $\nu_1 \gg \nu_2, \nu_3$.
 
-### 4.3 Three-Band Dirty SCBA Across $n_{c1}$ and $n_{c2}$ (`data/cpp_dirty_scba_3band.csv`)
+### 4.3 Three-Band Dirty SCBA Across $n_{c1}$ and $n_{c2}$ (`data/cpp_dirty_scba_3band.csv`, `data/cpp_dirty_scba_crossover.csv`)
 
-Extending `arXiv:1803.02389` (PRL 121, 127002) Eqs. (1)–(2) to three bands with exact 3D DOS edges $E_b = (0, 4.0429, 31.5071)\,\mathrm{meV}$, $\Omega_0 = 100\,\mathrm{meV}$, $\lambda_{ii} = 0.20$, $|\lambda_{ij}| = 0.020$ (frustration asymmetry $1, 1.08, 1.15$), and `160`-term exact Matsubara sum + `48`-point log-GL tail:
-- Just above the first Lifshitz transition ($\mu = 4.2, 4.8\,\mathrm{meV}$), switching nonmagnetic disorder from $\tau^{-1}=0$ to $\tau^{-1}=10\,T_{c0}$ suppresses $T_c$ by **`-14.4%` and `-19.3%`** in the repulsive $s_-$ channel (`0.001691 -> 0.001447 meV` and `0.003219 -> 0.002599 meV`), versus **`-6.6%` and `-7.1%`** in the attractive $s_+$ channel.
-- For stronger disorder relative to the local $T_c$ (confirmed in our earlier v1 run at $\lambda_{ii}=0.22, \epsilon_{\mathrm{ref}}=5\,\mathrm{meV}$ where $\tau^{-1}/T_c \gtrsim 1$ across the 2- and 3-band regimes), interband nonmagnetic scattering drives the exact $s_- \to s_+$ crossover (first on sheet 2 at $\tau^{-1}/T_{c0}=5$, then on sheet 3 at $\tau^{-1}/T_{c0}=10$).
+Extending `arXiv:1803.02389` (PRL 121, 127002) Eqs. (1)–(2) to three bands with exact 3D DOS edges $E_b = (0, 4.0429, 31.5071)\,\mathrm{meV}$, $\Omega_0 = 100\,\mathrm{meV}$, $\epsilon_{\mathrm{ref}} = 25\,\mathrm{meV}$, $\lambda_{ii} = 0.20$, $|\lambda_{ij}| = 0.020$ (frustration asymmetry $1, 1.08, 1.15$), and `160`-term exact Matsubara sum + `48`-point log-GL tail:
+- **Moderate-disorder sweep (`data/cpp_dirty_scba_3band.csv`, $\tau^{-1} \le 10\,T_{c0}(3.5\,\mathrm{meV}) = 0.00685\,\mathrm{meV}$):** Just above the first Lifshitz transition ($\mu = 4.2, 4.8\,\mathrm{meV}$), switching nonmagnetic disorder from $\tau^{-1}=0$ to $\tau^{-1}=10\,T_{c0}$ suppresses $T_c$ by **`-14.4%` and `-19.3%`** in the repulsive $s_-$ channel (`0.001691 -> 0.001447 meV` and `0.003219 -> 0.002599 meV`), versus **`-6.6%` and `-7.1%`** in the attractive $s_+$ channel. **No gap sign change occurs anywhere in `data/cpp_dirty_scba_3band.csv`** (`dirty_crossover_seen_tau5 = 0` in `data/cpp_summary.json`), because $\tau^{-1} \le 10\,T_{c0}(3.5\,\mathrm{meV})$ is only $0.003\text{–}4.7\,T_c(\mu)$ in the two- and three-band regimes.
+- **Committed strong-disorder crossover sweep (`data/cpp_dirty_scba_crossover.csv`, `run_module_d_crossover` in `src/srtio3_multiband.cpp`):** Holding the exact same SCBA equations and parameters ($\Omega_0 = 100\,\mathrm{meV}$, $\epsilon_{\mathrm{ref}} = 25\,\mathrm{meV}$, $\lambda_{ii} = 0.20$, $|\lambda_{ij}| = (1, 1.08, 1.15)\times 0.020$, bisection bracket $[10^{-4}, 50]\,\mathrm{meV}$, up to `200` SCBA fixed-point iterations with max relative residual $< 10^{-11}$) and sweeping $\tau^{-1}/T_{c,\mathrm{clean}}(\mu)$ directly at fixed $\mu \in \{4.2, 4.8, 32.5, 40.0\}\,\mathrm{meV}$ (all clean-limit $T_c \le 2.189\,\mathrm{meV} \ll 50\,\mathrm{meV}$) cleanly drives the exact $s_- \to s_+$ crossover:
+
+| $\mu$ (meV) | Bands | $T_{c,\mathrm{clean}}$ (meV) | Clean $(d_1, d_2, d_3)$ | First sign flip (`+,-` → `+,+` or `+,-,-` → `+,+,-`) | Full $s_+$ (`phase=0`) row | $T_c$ at $s_+$ row (meV) | Max SCBA rel. res. |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| $4.2$ | 2 | $0.001691$ | $(0.9840, -0.1780, 0)$ | $\tau^{-1}/T_{c,\mathrm{clean}} = 500$: $(0.99999, +0.00504, 0)$ | $500$ ($1000$: $+0.0670$) | $0.000356$ ($0.000209$) | $9.87\times 10^{-12}$ |
+| $4.8$ | 2 | $0.003219$ | $(0.9756, -0.2198, 0)$ | $\tau^{-1}/T_{c,\mathrm{clean}} = 50$: $(0.99981, +0.01967, 0)$ | $50$ ($1000$: $+0.2419$) | $0.000711$ ($0.000168$) | $9.37\times 10^{-12}$ |
+| $32.5$ | 3 | $1.4320$ | $(0.8060, -0.5910, -0.0345)$ | $\tau^{-1}/T_{c,\mathrm{clean}} = 1$: $(0.9203, +0.3528, -0.1694)$ | $10$: $(0.7589, +0.6482, +0.0623)$ | $0.09920$ | $9.94\times 10^{-12}$ |
+| $40.0$ | 3 | $2.1893$ | $(0.7951, -0.6054, -0.0360)$ | $\tau^{-1}/T_{c,\mathrm{clean}} = 1$: $(0.8609, +0.4953, -0.1162)$ | $5$: $(0.7568, +0.6475, +0.0897)$ | $0.2191$ | $9.76\times 10^{-12}$ |
+
+In the three-band regime ($\mu = 32.5, 40.0\,\mathrm{meV}$), interband scattering flips sheet 2 first (`(+, -, -) -> (+, +, -)`) and then sheet 3 (`(+, +, +)`), while $T_c$ continues to drop at large $\tau^{-1}$ due to unequal gap amplitudes and finite energy-dependent $\tilde{f}_j(\tilde{\omega}_j)$ near the band edges. (At the single extreme row $\mu = 4.2\,\mathrm{meV}$, $\tau^{-1}/T_{c,\mathrm{clean}} = 2000$, $T_c$ falls below the $10^{-4}\,\mathrm{meV}$ bisection floor and is recorded as `0`; all crossover rows quoted above satisfy $10^{-4} < T_c < 50\,\mathrm{meV}$.)
 
 ---
 

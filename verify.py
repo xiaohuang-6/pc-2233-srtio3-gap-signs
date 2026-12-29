@@ -8,7 +8,7 @@ Checks:
   2. Cross-checks all C++17 data outputs (Modules A-E) against independent Python checks.
   3. Checks primary_sources_audit.json schema and splits.
   4. Checks manifest.json SHA-256 digests, PYC_COUNT=0, balanced math delimiters, and LEAK_HITS=0.
-  5. Runs 28 adversarial tamper tests (T01-T28), requiring every single one to be rejected.
+  5. Runs 29 adversarial tamper tests (T01-T29), requiring every single one to be rejected.
 """
 
 from __future__ import annotations
@@ -60,6 +60,7 @@ REQUIRED_CPP_FILES = [
     "cpp_trsb_curves.csv",
     "cpp_suppression_test.csv",
     "cpp_dirty_scba_3band.csv",
+    "cpp_dirty_scba_crossover.csv",
     "cpp_dynamic_3mode.csv",
     "cpp_summary.json",
 ]
@@ -161,6 +162,26 @@ def verify_t3(t3: dict) -> None:
         raise ValueError("T3 Z2 invariance residual nonzero")
     if t3.get("josephson_trsb_energy_residual") != "0":
         raise ValueError("T3 Josephson energy residual nonzero")
+    if t3.get("josephson_diff_below_collinear") != "-A1*A2*A3*(w1 + w2 + w3 - 2*max(w1, w2, w3))^2":
+        raise ValueError("T3 josephson_diff_below_collinear formula mismatch")
+    if t3.get("josephson_diff_w3_max") != "-A1*A2*A3*(w1 + w2 - w3)^2":
+        raise ValueError("T3 josephson_diff_w3_max formula mismatch")
+    if t3.get("josephson_diff_sym_A1_A2_A3_eq_1") != "-1":
+        raise ValueError("T3 symmetric Josephson energy gain != -1")
+    # Independent SymPy check of E_J = 2[A3 cos(phi1-phi2) + A2 cos(phi1-phi3) + A1 cos(phi2-phi3)]
+    A1s, A2s, A3s = sp.symbols("A1s A2s A3s", positive=True)
+    w1s, w2s, w3s = 1 / A1s, 1 / A2s, 1 / A3s
+    c12s = (w3s**2 - w1s**2 - w2s**2) / (2 * w1s * w2s)
+    c13s = (w2s**2 - w1s**2 - w3s**2) / (2 * w1s * w3s)
+    c23s = (w1s**2 - w2s**2 - w3s**2) / (2 * w2s * w3s)
+    Ej_trsb = sp.simplify(2 * (A3s * c12s + A2s * c13s + A1s * c23s))
+    dE_w3 = sp.simplify(Ej_trsb - 2 * (A3s - A2s - A1s) + A1s * A2s * A3s * (w1s + w2s - w3s) ** 2)
+    dE_w2 = sp.simplify(Ej_trsb - 2 * (A2s - A1s - A3s) + A1s * A2s * A3s * (w1s + w3s - w2s) ** 2)
+    dE_w1 = sp.simplify(Ej_trsb - 2 * (A1s - A2s - A3s) + A1s * A2s * A3s * (w2s + w3s - w1s) ** 2)
+    if dE_w3 != 0 or dE_w2 != 0 or dE_w1 != 0:
+        raise ValueError("T3 SymPy Josephson energy-gain identity failed")
+    if sp.simplify((Ej_trsb - 2 * (A3s - A2s - A1s)).subs({A1s: 1, A2s: 1, A3s: 1})) != -1:
+        raise ValueError("T3 SymPy symmetric A1=A2=A3=1 check != -1")
     if not t3.get("gl_quartic_ratio_chiral_vs_real", {}).get("chiral_selected_at_Tc"):
         raise ValueError("T3 chiral GL selection flag false")
     if t3.get("gl_quartic_ratio_chiral_vs_real", {}).get("chiral_1_w_w2") != "1/3":
@@ -300,6 +321,33 @@ def verify_cpp_outputs(data_dir: Path, t1: dict, t3: dict) -> None:
         dr = list(csv.DictReader(f))
     if len(dr) != 2 * 5 * 11:
         raise ValueError(f"cpp_dirty_scba_3band.csv row count mismatch: {len(dr)}")
+    if any(int(r["phase"]) == 0 and int(r["n_bands"]) >= 2 for r in dr if r["interband_sign"] == "repulsive"):
+        raise ValueError("Unexpected phase=0 in cpp_dirty_scba_3band.csv repulsive rows")
+    if summ["dirty_crossover_seen_tau5"] != 0:
+        raise ValueError("Expected dirty_crossover_seen_tau5 == 0 for cpp_dirty_scba_3band.csv")
+
+    # Verify cpp_dirty_scba_crossover.csv shows converged s- -> s+ crossover with no ceiling hits
+    with (data_dir / "cpp_dirty_scba_crossover.csv").open(encoding="utf-8") as f:
+        xr = list(csv.DictReader(f))
+    if len(xr) != 35:
+        raise ValueError(f"cpp_dirty_scba_crossover.csv row count mismatch: {len(xr)}")
+    for r in xr:
+        if float(r["scba_max_rel_res"]) >= 1e-10:
+            raise ValueError(f"SCBA fixed-point residual too large: {r}")
+        if float(r["Tc_meV"]) >= 49.0:
+            raise ValueError(f"Tc near bisection ceiling hi=50: {r}")
+    for mu_req in (4.2, 4.8, 32.5, 40.0):
+        sub = [r for r in xr if abs(float(r["mu_meV"]) - mu_req) < 1e-6]
+        clean = [r for r in sub if float(r["tau_over_Tc_clean"]) == 0.0]
+        if not clean or not (1e-4 < float(clean[0]["Tc_meV"]) < 5.0) or int(clean[0]["phase"]) != 1:
+            raise ValueError(f"Clean-limit s- check failed at mu={mu_req}")
+        splus_valid = [r for r in sub if int(r["phase"]) == 0 and 1e-4 < float(r["Tc_meV"]) < 49.0]
+        if not splus_valid:
+            raise ValueError(f"Missing converged s+ crossover row at mu={mu_req}")
+        if mu_req in (32.5, 40.0):
+            mid_ppm = [r for r in sub if float(r["d2"]) > 0 and float(r["d3"]) < 0 and 1e-4 < float(r["Tc_meV"]) < 49.0]
+            if not mid_ppm:
+                raise ValueError(f"Missing intermediate (+,+,-) row at mu={mu_req}")
 
     # Verify cpp_dynamic_3mode.csv has all 14 rows and finite eigenvalues
     with (data_dir / "cpp_dynamic_3mode.csv").open(encoding="utf-8") as f:
@@ -387,7 +435,7 @@ def verify_markdown_and_hygiene(root: Path, manifest: dict) -> None:
 
 
 def run_tamper_suite(t1: dict, t2: dict, t3: dict, t4: dict, audit: dict, manifest: dict) -> int:
-    """Execute 28 adversarial tamper tests; return count rejected."""
+    """Execute 29 adversarial tamper tests; return count rejected."""
     tests: list[tuple[str, callable]] = []
 
     def add(name: str, fn) -> None:
@@ -468,9 +516,13 @@ def run_tamper_suite(t1: dict, t2: dict, t3: dict, t4: dict, audit: dict, manife
         if r.returncode != 0:
             raise ValueError(f"PYTHONOPTIMIZE=1 refused (rc={r.returncode})")
 
+    # T29: Reject erroneous factor-of-1/2 Josephson energy gain
+    def t29():
+        x = copy.deepcopy(t3); x["josephson_diff_below_collinear"] = "-A1*A2*A3*(1/A1 + 1/A2 - 1/A3)^2 / 2"; verify_t3(x)
+
     for i, fn in enumerate([t01, t02, t03, t04, t05, t06, t07, t08, t09, t10,
                             t11, t12, t13, t14, t15, t16, t17, t18, t19, t20,
-                            t21, t22, t23, t24, t25, t26, t27, t28], 1):
+                            t21, t22, t23, t24, t25, t26, t27, t28, t29], 1):
         add(f"T{i:02d}", fn)
 
     rejected = 0
@@ -500,7 +552,7 @@ def main() -> None:
     print("THEOREMS_T1_T4_VERIFIED=4/4")
 
     verify_cpp_outputs(DATA, t1, t3)
-    print("CPP17_CROSSCHECK=9/9_FILES_OK")
+    print("CPP17_CROSSCHECK=10/10_FILES_OK")
 
     verify_audit(audit)
     print("PRIMARY_SOURCES_AUDIT=OK")
@@ -509,7 +561,7 @@ def main() -> None:
     print("MANIFEST_SHA256=OK PYC_COUNT=0 LEAK_HITS=0 MATH_DELIMS=BALANCED")
 
     rejected = run_tamper_suite(t1, t2, t3, t4, audit, manifest)
-    print(f"TAMPER_SUITE={rejected}/28_REJECTED")
+    print(f"TAMPER_SUITE={rejected}/29_REJECTED")
     print("ALL_CHECKS_PASSED=OK")
 
 

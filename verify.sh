@@ -23,10 +23,10 @@ g++ -O2 -std=c++17 -Wall -Wextra -Wpedantic -Werror "$SCRIPT_DIR/src/srtio3_mult
 
 for f in cpp_gauge_invariance.json cpp_t2g_bands.csv cpp_t2g_projections.csv \
          cpp_phase_diagram_3band.csv cpp_trsb_curves.csv cpp_suppression_test.csv \
-         cpp_dirty_scba_3band.csv cpp_dynamic_3mode.csv cpp_summary.json; do
+         cpp_dirty_scba_3band.csv cpp_dirty_scba_crossover.csv cpp_dynamic_3mode.csv cpp_summary.json; do
     diff -u "$SCRIPT_DIR/data/$f" "$TMPDIR_BUILD/sim_out/$f"
 done
-echo "CPP17_DETERMINISTIC_REBUILD=9/9_BYTE_IDENTICAL"
+echo "CPP17_DETERMINISTIC_REBUILD=10/10_BYTE_IDENTICAL"
 
 # 2. Run strict Python verifier (refuses python3 -O / PYTHONOPTIMIZE)
 python3 -B "$SCRIPT_DIR/verify.py" "$@"

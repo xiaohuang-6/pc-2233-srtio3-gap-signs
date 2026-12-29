@@ -373,23 +373,28 @@ def prove_t3() -> dict:
     F_trans = (s1 * s2 * V12) * (s1 * s3 * V13) * (s2 * s3 * V23)
     assert sp.simplify(F_trans.subs({s1**2: 1, s2**2: 1, s3**2: 1}) - F_orig) == 0
 
-    # 3b. Exact Josephson triangle law for A3 cos(t12) + A2 cos(t13) + A1 cos(t12 - t13)
+    # 3b. Exact Josephson triangle law for E_J = 2 [A3 cos(t12) + A2 cos(t13) + A1 cos(t12 - t13)]
     # Stationarity wrt t12, t13 gives A1^-1 e^{i phi1} + A2^-1 e^{i phi2} + A3^-1 e^{i phi3} = 0!
-    # Minimum value at TRSB point = -(A1 A2 A3)/2 * (A1^-2 + A2^-2 + A3^-2)
+    # Minimum value at TRSB point = -A1 A2 A3 * (A1^-2 + A2^-2 + A3^-2)
     A1, A2, A3 = sp.symbols("A1 A2 A3", positive=True)
     # Law of cosines for triangle with sides w_k = 1/A_k:
     w1, w2, w3 = 1 / A1, 1 / A2, 1 / A3
     c12 = (w3**2 - w1**2 - w2**2) / (2 * w1 * w2)
     c13 = (w2**2 - w1**2 - w3**2) / (2 * w1 * w3)
     c23 = (w1**2 - w2**2 - w3**2) / (2 * w2 * w3)
-    E_trsb = sp.simplify(A3 * c12 + A2 * c13 + A1 * c23)
-    E_target = sp.simplify(-sp.Rational(1, 2) * (A2 * A3 / A1 + A1 * A3 / A2 + A1 * A2 / A3))
+    E_trsb = sp.simplify(2 * (A3 * c12 + A2 * c13 + A1 * c23))
+    E_target = sp.simplify(-(A2 * A3 / A1 + A1 * A3 / A2 + A1 * A2 / A3))
     assert sp.simplify(E_trsb - E_target) == 0
-    # Verify exact gap wrt best collinear state (say ++-: c12=1, c13=-1, c23=-1 -> A3 - A2 - A1):
-    diff_col = sp.factor(E_target - (A3 - A2 - A1))
-    # Should equal -(w1 + w2 - w3)^2 * ... / (2 w1 w2 w3) <= 0!
-    expected_diff = -A1 * A2 * A3 * (w1 + w2 - w3)**2 / 2
-    assert sp.simplify(diff_col - expected_diff) == 0
+    # Verify exact gap wrt all three collinear states (with E_J = 2[A3 cos(phi1-phi2) + A2 cos(phi1-phi3) + A1 cos(phi2-phi3)]):
+    # w3 = max (A3 = min) => ++- (c12=+1, c13=-1, c23=-1 -> 2(A3 - A2 - A1)):
+    assert sp.simplify(E_target - 2 * (A3 - A2 - A1) - (-A1 * A2 * A3 * (w1 + w2 - w3)**2)) == 0
+    # w2 = max (A2 = min) => +-+ (c12=-1, c13=+1, c23=-1 -> 2(A2 - A1 - A3)):
+    assert sp.simplify(E_target - 2 * (A2 - A1 - A3) - (-A1 * A2 * A3 * (w1 + w3 - w2)**2)) == 0
+    # w1 = max (A1 = min) => +-- (c12=-1, c13=-1, c23=+1 -> 2(A1 - A2 - A3)):
+    assert sp.simplify(E_target - 2 * (A1 - A2 - A3) - (-A1 * A2 * A3 * (w2 + w3 - w1)**2)) == 0
+    # Explicit symmetric check: A1 = A2 = A3 = 1 => E_trsb = -3, E_col = -2, Delta E_J = -1:
+    dE_sym = sp.simplify((E_target - 2 * (A3 - A2 - A1)).subs({A1: 1, A2: 1, A3: 1}))
+    assert dE_sym == -1
 
     # 3c. Certify exact T=0 BCS Josephson angle for v=0.25, u=0.025, d13=d23=0.10 (equal |d_j| -> a=b=1.1)
     vv, uu, aa, bb = arb("0.25"), arb("0.025"), arb("1.1"), arb("1.1")
@@ -426,7 +431,9 @@ def prove_t3() -> dict:
         "Vinv_offdiag_pos_for_pos_detV": True,
         "z2_frustration_invariance_residual": "0",
         "josephson_trsb_energy_residual": "0",
-        "josephson_diff_below_collinear": "-A1*A2*A3*(1/A1 + 1/A2 - 1/A3)^2 / 2",
+        "josephson_diff_below_collinear": "-A1*A2*A3*(w1 + w2 + w3 - 2*max(w1, w2, w3))^2",
+        "josephson_diff_w3_max": "-A1*A2*A3*(w1 + w2 - w3)^2",
+        "josephson_diff_sym_A1_A2_A3_eq_1": str(dE_sym),
         "gl_quartic_ratio_chiral_vs_real": {
             "chiral_1_w_w2": "1/3",
             "real_1_m1_0": "1/2",
